@@ -1,0 +1,696 @@
+//I-love-you
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>For You</title>
+  <style>
+    :root {
+      --bg: #f6f3ef;
+      --surface: #ffffff;
+      --surface-2: #efeae4;
+      --text: #1e1b18;
+      --muted: #6c645d;
+      --border: rgba(30, 27, 24, 0.1);
+      --accent: #b85d68;
+      --accent-soft: rgba(184, 93, 104, 0.12);
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(30, 27, 24, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141211;
+        --surface: #1d1a18;
+        --surface-2: #272320;
+        --text: #f3efe9;
+        --muted: #a69d94;
+        --border: rgba(243, 239, 233, 0.12);
+        --accent: #d9828c;
+        --accent-soft: rgba(217, 130, 140, 0.16);
+        --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Lock screen */
+    .gate {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .gate-card h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .gate-card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+
+    .gate-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gate-input, .select, .btn {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .gate-input {
+      padding: 12px 14px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+
+    .gate-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 11px 16px;
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn:hover { opacity: 0.9; }
+    .btn:active { transform: scale(0.99); }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .gate-error {
+      color: var(--accent);
+      font-size: 0.85rem;
+      min-height: 1.2em;
+      margin-top: 8px;
+    }
+
+    /* App */
+    .app {
+      display: none;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 48px 22px 96px;
+    }
+
+    .app.unlocked { display: block; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    header h1 {
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 0.98rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip {
+      font: inherit;
+      font-size: 0.86rem;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+      font-weight: 500;
+    }
+
+    .select {
+      padding: 8px 12px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover { transform: translateY(-3px); }
+
+    .media-wrap {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      background: var(--surface-2);
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .media-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .heart-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 2px 4px;
+    }
+
+    .heart-btn.active { color: var(--accent); }
+
+    .caption {
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: rgba(12, 11, 10, 0.92);
+      backdrop-filter: blur(8px);
+      z-index: 50;
+      padding: 24px;
+    }
+
+    .lightbox.open { display: grid; }
+
+    .lightbox-inner {
+      max-width: min(960px, 94vw);
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lightbox-inner img {
+      max-height: 76vh;
+      max-width: 100%;
+      border-radius: 12px;
+      object-fit: contain;
+    }
+
+    .lightbox-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      color: #f3efe9;
+      font-size: 0.92rem;
+    }
+
+    .nav-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 56px 16px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Front-end gate (not real security) -->
+  <section class="gate" id="gate">
+    <div class="gate-card">
+      <h1>Private Archive</h1>
+      <p>Enter the passcode to open this gallery.</p>
+      <form class="gate-form" id="gateForm">
+        <input class="gate-input" id="passInput" type="password" autocomplete="current-password" placeholder="Passcode" required />
+        <button class="btn" type="submit">Unlock</button>
+      </form>
+      <div class="gate-error" id="gateError"></div>
+    </div>
+  </section>
+
+  <!-- Main gallery -->
+  <div class="app" id="app">
+    <header>
+      <div>
+        <div class="eyebrow">Photo Gift</div>
+        <h1 id="pageTitle">Our Moments</h1>
+        <p class="subtitle" id="pageSubtitle">A quiet collection of memories.</p>
+      </div>
+      <div class="toolbar-group">
+        <button class="btn btn-ghost" id="lockBtn" type="button">Lock</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="toolbar-group" id="filters">
+        <button class="chip active" data-filter="all" type="button">All</button>
+        <button class="chip" data-filter="favorites" type="button">Favorites</button>
+      </div>
+      <div class="toolbar-group">
+        <span class="card-meta" id="countLabel"></span>
+        <select class="select" id="sortSelect" aria-label="Sort photos">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="manual">Manual order</option>
+        </select>
+      </div>
+    </div>
+
+    <main class="grid" id="grid"></main>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-inner">
+      <img id="lbImg" alt="" />
+      <div class="lightbox-bar">
+        <div>
+          <div id="lbCaption"></div>
+          <div class="card-meta" id="lbDate"></div>
+        </div>
+        <div class="nav-row">
+          <button class="icon-btn" id="prevBtn" type="button">←</button>
+          <button class="icon-btn" id="nextBtn" type="button">→</button>
+          <button class="icon-btn" id="closeBtn" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    // 1. PASSCODE HASH (SHA-256 hex). Generate yours in DevTools or terminal:
+    //    printf "your-passcode" | shasum -a 256
+    // Default below is for "our-moments" — replace before publishing.
+    const PASSCODE_SHA256 = "0e9ba2410844f41e8d49b46e0475b1fccf0d11a0f21bcaffc41f55d65d6eac79";
+    const SESSION_KEY = "pg_unlocked_v1";
+    const FAV_KEY = "pg_favs_v1";
+
+    // 2. PHOTOS: Add entries here (or keep photos.json next to index.html)
+    const FALLBACK_PHOTOS = [
+      { file: "1.jpg", caption: "First road trip", tag: "trips", date: "" },
+      { file: "2.jpg", caption: "Coffee before everything", tag: "everyday", date: "" },
+      { file: "3.jpg", caption: "Late night laughs", tag: "nights", date: "" },
+      { file: "3.jpg", caption: "Late night laughs", tag: "nights", date: "" }
+    ];
+
+    // Lightweight EXIF DateTimeOriginal reader for JPEG files (no external deps)
+    async function readExifDate(url) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const buf = await res.arrayBuffer();
+        const view = new DataView(buf);
+        if (view.byteLength < 12 || view.getUint16(0) !== 0xffd8) return null;
+
+        let offset = 2;
+        while (offset + 4 < view.byteLength) {
+          const marker = view.getUint16(offset);
+          const size = view.getUint16(offset + 2);
+          if (marker === 0xffe1) {
+            const exifHeader = String.fromCharCode(
+              view.getUint8(offset + 4),
+              view.getUint8(offset + 5),
+              view.getUint8(offset + 6),
+              view.getUint8(offset + 7)
+            );
+            if (exifHeader === "Exif") {
+              const tiffStart = offset + 10;
+              const little = view.getUint16(tiffStart) === 0x4949;
+              const get16 = (p) => view.getUint16(p, little);
+              const get32 = (p) => view.getUint32(p, little);
+              const ifd0 = tiffStart + get32(tiffStart + 4);
+              const entries = get16(ifd0);
+
+              for (let i = 0; i < entries; i++) {
+                const entry = ifd0 + 2 + i * 12;
+                if (get16(entry) === 0x8769) {
+                  const exifIfd = tiffStart + get32(entry + 8);
+                  const subEntries = get16(exifIfd);
+                  for (let j = 0; j < subEntries; j++) {
+                    const sub = exifIfd + 2 + j * 12;
+                    if (get16(sub) === 0x9003) {
+                      const count = get32(sub + 4);
+                      const valOff = tiffStart + get32(sub + 8);
+                      let str = "";
+                      for (let k = 0; k < Math.min(count - 1, 19); k++) {
+                        str += String.fromCharCode(view.getUint8(valOff + k));
+                      }
+                      // "YYYY:MM:DD HH:MM:SS" -> Date
+                      const [d, t] = str.split(" ");
+                      if (!d) return null;
+                      const iso = d.replaceAll(":", "-") + (t ? `T${t}` : "");
+                      const parsed = new Date(iso);
+                      return Number.isNaN(parsed.getTime()) ? null : parsed;
+                    }
+                  }
+                }
+              }
+            }
+          }
+          if ((marker & 0xff00) !== 0xff00) break;
+          offset += 2 + size;
+        }
+      } catch {
+        return null;
+      }
+      return null;
+    }
+
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(text);
+      const hash = await crypto.subtle.digest("SHA-256", data);
+      return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    const gate = document.getElementById("gate");
+    const app = document.getElementById("app");
+    const gateForm = document.getElementById("gateForm");
+    const passInput = document.getElementById("passInput");
+    const gateError = document.getElementById("gateError");
+    const grid = document.getElementById("grid");
+    const sortSelect = document.getElementById("sortSelect");
+    const countLabel = document.getElementById("countLabel");
+
+    let items = [];
+    let viewItems = [];
+    let activeFilter = "all";
+    let lightboxIndex = -1;
+
+    const favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
+
+    function saveFavs() {
+      localStorage.setItem(FAV_KEY, JSON.stringify([...favs]));
+    }
+
+    function formatDate(d) {
+      if (!d || Number.isNaN(d.getTime())) return "Date unknown";
+      return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    }
+
+    async function loadManifest() {
+      try {
+        const res = await fetch("photos.json", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length) return data;
+        }
+      } catch {
+        // Fallback when running via file:// or without photos.json
+      }
+      return FALLBACK_PHOTOS;
+    }
+
+    async function initGallery() {
+      const raw = await loadManifest();
+      items = await Promise.all(raw.map(async (entry, idx) => {
+        const src = `images/${entry.file}`;
+        const exifDate = await readExifDate(src);
+        const manualDate = entry.date ? new Date(entry.date) : null;
+        const dateObj = exifDate || (manualDate && !Number.isNaN(manualDate.getTime()) ? manualDate : null);
+        return {
+          id: entry.file,
+          idx,
+          src,
+          caption: entry.caption || entry.file,
+          tag: entry.tag || "",
+          dateObj,
+          dateLabel: formatDate(dateObj)
+        };
+      }));
+      render();
+    }
+
+    function render() {
+      const mode = sortSelect.value;
+      viewItems = items.filter(item => activeFilter !== "favorites" || favs.has(item.id));
+
+      if (mode === "newest") {
+        viewItems.sort((a, b) => (b.dateObj?.getTime() ?? -Infinity) - (a.dateObj?.getTime() ?? -Infinity) || a.idx - b.idx);
+      } else if (mode === "oldest") {
+        viewItems.sort((a, b) => (a.dateObj?.getTime() ?? Infinity) - (b.dateObj?.getTime() ?? Infinity) || a.idx - b.idx);
+      } else {
+        viewItems.sort((a, b) => a.idx - b.idx);
+      }
+
+      countLabel.textContent = `${viewItems.length} photo${viewItems.length === 1 ? "" : "s"}`;
+      grid.innerHTML = "";
+
+      if (!viewItems.length) {
+        grid.innerHTML = `<div class="empty">No photos match this filter yet.</div>`;
+        return;
+      }
+
+      viewItems.forEach((item, i) => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const media = document.createElement("div");
+        media.className = "media-wrap";
+        media.onclick = () => openLightbox(i);
+
+        const img = document.createElement("img");
+        img.src = item.src;
+        img.alt = item.caption;
+        img.loading = "lazy";
+        media.appendChild(img);
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const meta = document.createElement("div");
+        meta.className = "card-meta";
+        const dateSpan = document.createElement("span");
+        dateSpan.textContent = item.dateLabel;
+
+        const heart = document.createElement("button");
+        heart.type = "button";
+        heart.className = `heart-btn ${favs.has(item.id) ? "active" : ""}`;
+        heart.textContent = favs.has(item.id) ? "♥" : "♡";
+        heart.title = "Favorite";
+        heart.onclick = (e) => {
+          e.stopPropagation();
+          if (favs.has(item.id)) favs.delete(item.id);
+          else favs.add(item.id);
+          saveFavs();
+          render();
+        };
+
+        meta.append(dateSpan, heart);
+
+        const cap = document.createElement("div");
+        cap.className = "caption";
+        cap.textContent = item.caption;
+
+        body.append(meta, cap);
+        card.append(media, body);
+        grid.appendChild(card);
+      });
+    }
+
+    // Lightbox controls
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lbImg");
+    const lbCaption = document.getElementById("lbCaption");
+    const lbDate = document.getElementById("lbDate");
+
+    function openLightbox(i) {
+      lightboxIndex = i;
+      const item = viewItems[lightboxIndex];
+      if (!item) return;
+      lbImg.src = item.src;
+      lbImg.alt = item.caption;
+      lbCaption.textContent = item.caption;
+      lbDate.textContent = `${item.dateLabel} · ${lightboxIndex + 1} / ${viewItems.length}`;
+      lb.classList.add("open");
+    }
+
+    function closeLightbox() {
+      lb.classList.remove("open");
+      lightboxIndex = -1;
+    }
+
+    function stepLightbox(delta) {
+      if (!viewItems.length) return;
+      openLightbox((lightboxIndex + delta + viewItems.length) % viewItems.length);
+    }
+
+    document.getElementById("closeBtn").onclick = closeLightbox;
+    document.getElementById("prevBtn").onclick = () => stepLightbox(-1);
+    document.getElementById("nextBtn").onclick = () => stepLightbox(1);
+    lb.onclick = (e) => { if (e.target === lb) closeLightbox(); };
+
+    document.addEventListener("keydown", (e) => {
+      if (!lb.classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") stepLightbox(-1);
+      if (e.key === "ArrowRight") stepLightbox(1);
+    });
+
+    // Filters & sorting
+    document.getElementById("filters").onclick = (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
+      render();
+    };
+    sortSelect.onchange = render;
+
+    // Gate unlock / lock
+    function unlockUI() {
+      gate.style.display = "none";
+      app.classList.add("unlocked");
+      initGallery();
+    }
+
+    gateForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const digest = await sha256Hex(passInput.value);
+      if (digest === PASSCODE_SHA256) {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        gateError.textContent = "";
+        unlockUI();
+      } else {
+        gateError.textContent = "Wrong passcode.";
+      }
+    };
+
+    document.getElementById("lockBtn").onclick = () => {
+      sessionStorage.removeItem(SESSION_KEY);
+      location.reload();
+    };
+
+    if (sessionStorage.getItem(SESSION_KEY) === "1") {
+      unlockUI();
+    }
+  </script>
+</body>
+</html>
